@@ -1,137 +1,138 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>SIMS Dashboard</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIMS | Dashboard</title>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
     />
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body onload="initDash()">
+  <body>
     <header>
-      <div class="logo-area">
-        <h3>📶SIMS|</h3>
-        <h6>Stock Inventory Management System</h6>
+      <div style="display: flex; align-items: center">
+        <div class="log">
+          <img
+         src="Gen.png"
+            alt="Logo"
+            onerror="this.src = 'https://via.placeholder.com/40x40?text=SIMS'"
+          />
+        </div>
+        <div class="head">SIMS</div>
+        <div class="head-line">|</div>
+        <p>Stock Inventory Management System</p>
       </div>
-      <div>
-        <span id="uname"></span><br />Administrator
-        <button onclick="logout()">Logout</button>
+
+      <div class="header-right">
+        <span id="loggedUser"></span>
+        <button id="darkToggle"><i class="fa-solid fa-moon"></i> Dark</button>
+        <button onclick="logout()">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </button>
       </div>
     </header>
 
-    <div class="layout">
-      <aside>
-        <ul>
-          <li onclick="showDashboard()" id="dashBtn">
-            <i class="fa fa-home"></i> Dashboard
-          </li>
-          <li onclick="showProducts()" id="prodBtn">
-            <i class="fa fa-box"></i> Products
-          </li>
-          <li><i class="fa fa-chart-bar"></i> Reports</li>
-          <li><i class="fa fa-cog"></i> Settings</li>
-        </ul>
-      </aside>
+    <aside class="sidebar">
+      <a href="#" class="nav active" data-target="dashboardSection">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </a>
+      <a href="#" class="nav" data-target="productsSection">
+        <i class="fa-solid fa-box-open"></i> Products
+      </a>
+      <a href="#" class="nav" data-target="reportsSection">
+        <i class="fa-solid fa-file-lines"></i> Reports
+      </a>
+      <a href="#" class="nav" data-target="settingsSection">
+        <i class="fa-solid fa-gear"></i> Settings
+      </a>
+    </aside>
 
-      <main>
-        <div id="dashboardSection">
-          <h1>Dashboard</h1>
-          <h3>Overview of your inventory status</h3>
-        </div>
-        <div class="cards">
-          <div class="card">
-            Total Products
-            <b
-              ><span id="tprod"></span>
-              <h3>+12 this month</h3>
-            </b>
+    <main class="content">
+      <!-- Dashboard Section -->
+      <div class="div10">
+        <section id="dashboardSection">
+          <div class="cards">
+            <div class="card">
+              <h3>Total Products</h3>
+              <p id="totalProducts">0</p>
+            </div>
+            <div class="card">
+              <h3>In Stock</h3>
+              <p id="inStock">0</p>
+            </div>
+            <div class="card">
+              <h3>Out of Stock</h3>
+              <p id="outStock">0</p>
+            </div>
           </div>
-          <div class="card green">
-            In Stock
-            <b
-              ><span id="inst"></span>
-              <h3><span id="inPercent">0</span>% of total</h3></b
-            >
-          </div>
-          <div class="card red">
-            Out
-            <b
-              ><span id="outst"></span>
-              <h3><span id="outPercent">0</span>% of total</h3></b
-            >
-          </div>
+        </section>
+        <div class="top-bar">
+          <h2>📦 Products</h2>
+          <button class="add-btn" onclick="addProduct()">
+            <i class="fa-solid fa-plus"></i> Add Product
+          </button>
         </div>
-
-        <button onclick="toggleForm()">Add Product</button>
-        <input
-          type="search"
-          placeholder="🔍search Products...."
-          id="searchInput"
-        />
-        <div id="pform" class="hidden">
-          <input id="pname" placeholder="Product Name" />
-          <input id="pcat" placeholder="Category" />
-          <input id="pqty" type="number" placeholder="Quantity" />
-          <input id="pprice" type="number" placeholder="Price" />
-          <button onclick="addProduct()">Save</button>
-        </div>
-        <div class="Gen">
-          <table id="productTable">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Category</th>
+              <th>Qty</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="productTable"></tbody>
+        </table>
+      </div>
+      <section>
+        <!-- Products Section -->
+        <section id="productsSection" class="hidden">
+          <div class="top-bar">
+            <h2>📦 Products</h2>
+            <button class="add-btn" onclick="addProduct()">
+              <i class="fa-solid fa-plus"></i> Add Product
+            </button>
+          </div>
+          <table>
             <thead>
               <tr>
-                <e id="productSection" class="hidden">
-                  <h1>Product</h1>
-                  <input
-                    type="search"
-                    placeholder="🔍search Products...."
-                    id="searchInput"
-                  />
-                </e>
-                <th>Product ID</th>
-                <th>Product Name</th>
+                <th>ID</th>
+                <th>Name</th>
                 <th>Category</th>
-                <th>Quantity</th>
+                <th>Qty</th>
                 <th>Price</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
             </thead>
-            <tbody id="ptable"></tbody>
+            <tbody id="productTable"></tbody>
           </table>
-        </div>
-      </main>
-    </div>
-    <footer>©copyright Gensoft</footer>
+        </section>
+      </section>
+
+      <!-- Reports Section -->
+      <section id="reportsSection" class="hidden">
+        <h2>📊 Total Stock Value</h2>
+        <div class="report-box">$<span id="stockValue">0.00</span></div>
+      </section>
+
+      <!-- Settings Section -->
+      <section id="settingsSection" class="hidden">
+        <h2>⚙️ Settings</h2>
+        <button onclick="clearProducts()">
+          <i class="fa-solid fa-trash"></i> Delete All Products
+        </button>
+      </section>
+    </main>
+    <footer>&COPY; Gen -soft</footer>
+
+    <!-- Scripts -->
     <script src="auth.js"></script>
+    <script src="script.js"></script>
   </body>
-  <script>
-    document
-      .getElementById("searchInput")
-      .addEventListener("keyup", function () {
-        let filter = this.value.toLowerCase();
-        let table = document.getElementById("productTable");
-        let tr = table.getElementsByTagName("tr");
-
-        for (let i = 1; i < tr.length; i++) {
-          let tdName = tr[i].getElementsByTagName("td")[1]; // Product Name
-          let tdCategory = tr[i].getElementsByTagName("td")[2]; // Category
-
-          if (tdName || tdCategory) {
-            let nameText = tdName.textContent.toLowerCase();
-            let categoryText = tdCategory.textContent.toLowerCase();
-
-            if (
-              nameText.indexOf(filter) > -1 ||
-              categoryText.indexOf(filter) > -1
-            ) {
-              tr[i].style.display = "";
-            } else {
-              tr[i].style.display = "none";
-            }
-          }
-        }
-      });
-  </script>
 </html>

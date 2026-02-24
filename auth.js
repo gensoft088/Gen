@@ -1,149 +1,204 @@
-/* USERS */
-function getUsers() {
-  return JSON.parse(localStorage.getItem("users")) || [];
-}
-function saveUsers(u) {
-  localStorage.setItem("users", JSON.stringify(u));
+// ================= REGISTER =================
+const registerForm = document.getElementById('registerForm');
+if(registerForm){
+    const registerError = document.getElementById('registerError');
+
+    registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirm').value;
+
+        if(password !== confirm){
+            registerError.style.color = '#dc2626';
+            registerError.innerText = '❌ Passwords do not match!';
+            return;
+        }
+
+        if(password.length < 6){
+            registerError.style.color = '#dc2626';
+            registerError.innerText = '❌ Password must be at least 6 characters!';
+            return;
+        }
+
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        const exists = users.some(u => u.email === email);
+        if(exists){
+            registerError.style.color = '#dc2626';
+            registerError.innerText = '❌ Email already registered!';
+            return;
+        }
+
+        users.push({
+            name: name,
+            email: email,
+            password: password,
+            createdAt: new Date().toISOString()
+        });
+        
+        localStorage.setItem('users', JSON.stringify(users));
+        
+        registerError.style.color = '#16a34a';
+        registerError.innerText = '✅ Registration successful! Redirecting...';
+        
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 1500);
+    });
 }
 
-function register() {
-  let n = rname.value,
-    e = remail.value,
-    p = rpass.value,
-    c = rcpass.value;
-  let u = getUsers();
-  if (!n || !e || !p || !c) {
-    rmsg.innerText = "Fill all please ";
-    return;
-  }
-  if (u.find((x) => x.email === e)) {
-    rmsg.innerText = "Email exists";
-    return;
-  }
-  if (p !== c) {
-    rmsg.innerText = "Fill much info";
-    return;
-  }
-  u.push({ name: n, email: e, pass: p });
-  saveUsers(u);
-  location = "login.html";
+// ================= LOGIN =================
+const loginForm = document.getElementById('loginForm');
+if(loginForm){
+    const loginError = document.getElementById('loginError');
+
+    loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const user = users.find(u => u.email === email && u.password === password);
+
+        if(user){
+            localStorage.setItem('loggedInUser', JSON.stringify({
+                name: user.name,
+                email: user.email,
+                loginTime: new Date().toISOString()
+            }));
+            
+            loginError.style.color = '#16a34a';
+            loginError.innerText = '✅ Login successful! Redirecting...';
+            
+            setTimeout(() => {
+                window.location.href = 'Dashboard.html';
+            }, 1000);
+        } else {
+            loginError.style.color = '#dc2626';
+            loginError.innerText = '❌ Invalid email or password!';
+        }
+    });
 }
 
-function login() {
-  let e = lemail.value,
-    p = lpass.value;
-  let u = getUsers().find((x) => x.email === e && x.pass === p);
-  if (!u) {
-    lmsg.innerText = "Wrong login ";
-    return;
-  }
-  localStorage.setItem("logged", JSON.stringify(u));
-  location = "dashboard.html";
+// ================= FORGOT PASSWORD MODAL =================
+const forgotModal = document.getElementById('forgotModal');
+const forgotPassLink = document.querySelector('.forgot-pass-link');
+const closeModal = document.getElementById('closeModal');
+const checkPasswordBtn = document.getElementById('checkPasswordBtn');
+const forgotResult = document.getElementById('forgotResult');
+
+if(forgotModal) {
+    if(forgotPassLink) {
+        forgotPassLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            forgotModal.classList.remove('hidden');
+            forgotResult.innerHTML = '';
+            forgotResult.className = 'forgot-result';
+            document.getElementById('forgotEmail').value = '';
+        });
+    }
+
+    if(closeModal) {
+        closeModal.addEventListener('click', function() {
+            forgotModal.classList.add('hidden');
+        });
+    }
+
+    window.addEventListener('click', function(e) {
+        if(e.target === forgotModal) {
+            forgotModal.classList.add('hidden');
+        }
+    });
+
+    if(checkPasswordBtn) {
+        checkPasswordBtn.addEventListener('click', function() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            
+            if(!email) {
+                forgotResult.innerHTML = '❌ Please enter your email!';
+                forgotResult.className = 'forgot-result error-message';
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if(!emailRegex.test(email)) {
+                forgotResult.innerHTML = '❌ Please enter a valid email!';
+                forgotResult.className = 'forgot-result error-message';
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users')) || [];
+            const user = users.find(u => u.email === email);
+
+            if(user) {
+                forgotResult.innerHTML = '✅ Password reset link sent to your email!';
+                forgotResult.className = 'forgot-result success-message';
+                
+                console.log('🔐 Demo mode - Password for', email, 'is:', user.password);
+                
+                setTimeout(() => {
+                    forgotModal.classList.add('hidden');
+                }, 2000);
+            } else {
+                forgotResult.innerHTML = '❌ Email not found!';
+                forgotResult.className = 'forgot-result error-message';
+            }
+        });
+    }
+
+    document.getElementById('forgotEmail')?.addEventListener('keypress', function(e) {
+        if(e.key === 'Enter') {
+            checkPasswordBtn.click();
+        }
+    });
+}
+
+// ================= DEMO ACCOUNTS =================
+(function initDemoAccounts() {
+    let users = JSON.parse(localStorage.getItem('users')) || [];
+    
+    if(users.length === 0) {
+        users = [
+            {
+                name: 'John Doe',
+                email: 'john@example.com',
+                password: 'password123',
+                createdAt: new Date().toISOString()
+            },
+            {
+                name: 'Jane Smith',
+                email: 'jane@example.com',
+                password: 'jane123',
+                createdAt: new Date().toISOString()
+            },
+            {
+                name: 'Admin User',
+                email: 'admin@sims.com',
+                password: 'admin123',
+                createdAt: new Date().toISOString()
+            }
+        ];
+        localStorage.setItem('users', JSON.stringify(users));
+        console.log('✅ Demo accounts created!');
+    }
+})();
+
+function isLoggedIn() {
+    return localStorage.getItem('loggedInUser') !== null;
+}
+
+if(window.location.pathname.includes('Dashboard.html')) {
+    if(!isLoggedIn()) {
+        window.location.href = 'login.html';
+    }
 }
 
 function logout() {
-  localStorage.removeItem("logged");
-  location = "login.html";
-}
-
-/* DASH */
-function initDash() {
-  let u = JSON.parse(localStorage.getItem("logged"));
-  if (!u) location = "login.html";
-  uname.innerText = u.name;
-  loadProducts();
-}
-
-/* PRODUCTS */
-function getP() {
-  return JSON.parse(localStorage.getItem("products")) || [];
-}
-function saveP(p) {
-  localStorage.setItem("products", JSON.stringify(p));
-}
-
-function toggleForm() {
-  pform.classList.toggle("hidden");
-}
-
-function addProduct() {
-  let n = pname.value,
-    c = pcat.value,
-    q = Number(pqty.value),
-    pr = Number(pprice.value);
-  if (!n || !c || q < 0 || isNaN(pr)) return;
-  let p = getP();
-  p.push({ id: "P" + Date.now(), name: n, cat: c, qty: q, price: pr });
-  saveP(p);
-  loadProducts();
-}
-
-function delProduct(id) {
-  let p = getP().filter((x) => x.id !== id);
-  saveP(p);
-  loadProducts();
-}
-
-function loadProducts() {
-  let p = getP();
-  ptable.innerHTML = "";
-
-  let ins = 0,
-    out = 0;
-
-  if (p.length === 0) {
-    ptable.innerHTML = `
-        <tr>
-          <td colspan="7" style="text-align:center; padding:20px;">
-            No products available
-          </td>
-        </tr>`;
-  }
-
-  p.forEach((x) => {
-    let statusText = x.qty > 0 ? "In Stock" : "Out of Stock";
-    let statusClass = x.qty > 0 ? "status-in" : "status-out";
-
-    if (x.qty > 0) ins++;
-    else out++;
-
-    ptable.innerHTML += `
-        <tr>
-          <td>${x.id}</td>
-          <td>${x.name}</td>
-          <td>${x.cat}</td>
-          <td>${x.qty}</td>
-          <td>$${x.price}</td>
-          <td>
-            <span class="${statusClass}">
-              ${statusText}
-            </span>
-          </td>
-          <td>
-            <button class="delBtn" onclick="delProduct('${x.id}')">
-              Delete
-            </button>
-          </td>
-        </tr>
-      `;
-  });
-
-  tprod.innerText = p.length;
-  inst.innerText = ins;
-  outst.innerText = out;
-}
-function showDashboard() {
-  dashboardSection.classList.remove("hidden");
-  productSection.classList.add("hidden");
-
-  dashBtn.classList.add("active");
-  prodBtn.classList.remove("active");
-}
-
-function showProducts() {
-  dashboardSection.classList.add("hidden");
-  productSection.classList.remove("hidden");
-
-  prodBtn.classList.add("active");
-  dashBtn.classList.remove("active");
+    if(confirm('Are you sure you want to logout?')) {
+        localStorage.removeItem('loggedInUser');
+        window.location.href = 'login.html';
+    }
 }
